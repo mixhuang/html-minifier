@@ -12,7 +12,7 @@ public class Program
     private static long totalSaved = 0;
     private static int totalFilesProcessed = 0;
     private static int totalFilesSkipped = 0;
-    private static readonly object lockObject = new object();
+    private static readonly Lock lockObject = new();
     private static DateTime startTime;
 
     static void Main(string[] args)
@@ -310,7 +310,7 @@ public class Program
             IEnumerable<string> directories = from subdirectory in Directory.GetDirectories(path, "*", SearchOption.AllDirectories) select subdirectory;
 
             // Add the subdirectories
-            IList<string> allDirectories = directories as IList<string> ?? directories.ToList();
+            IList<string> allDirectories = directories as IList<string> ?? [.. directories];
 
             // Add the root folder
             allDirectories.Add(path);
@@ -321,7 +321,7 @@ public class Program
         {
             Console.WriteLine($"Warning: Access denied to some subdirectories in {path} - {ex.Message}");
             // Return at least the root directory
-            return new List<string> { path };
+            return [path];
         }
         catch (Exception ex)
         {
@@ -359,24 +359,16 @@ public class Program
             throw new ArgumentException("File path cannot be empty", nameof(filePath));
         }
 
-        if (features == null)
-        {
-            throw new ArgumentNullException(nameof(features));
-        }
+        ArgumentNullException.ThrowIfNull(features);
 
-        if (encoding == null)
-        {
-            throw new ArgumentNullException(nameof(encoding));
-        }
+        ArgumentNullException.ThrowIfNull(encoding);
 
         try
         {
             // detectEncodingFromByteOrderMarks lets the reader strip and honour a BOM
             // when present, while falling back to the detected encoding otherwise.
-            using (var reader = new StreamReader(filePath, encoding, detectEncodingFromByteOrderMarks: true))
-            {
-                return reader.MinifyHtmlCode(features);
-            }
+            using var reader = new StreamReader(filePath, encoding, detectEncodingFromByteOrderMarks: true);
+            return reader.MinifyHtmlCode(features);
         }
         catch (FileNotFoundException ex)
         {

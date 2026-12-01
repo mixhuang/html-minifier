@@ -91,12 +91,12 @@ public class MinificationTests
     public void SixtyFiveKCharacters_ShouldBreakToNextLine()
     {
         // A fix for a Github issue - https://github.com/deanhume/html-minifier/issues/14
-        List<string> args = new List<string> { "pathToFiles", "60000" };
+        List<string> args = ["pathToFiles", "60000"];
 
         string expectedResult = DataHelpers.SixtyFiveThousandCharactersResult;
 
         // Act
-        string minifiedHtml = StreamReaderExtension.MinifyHtmlCode(DataHelpers.SixtyFiveThousandCharacters, new Features(args.ToArray()));
+        string minifiedHtml = StreamReaderExtension.MinifyHtmlCode(DataHelpers.SixtyFiveThousandCharacters, new Features([.. args]));
 
         // Assert
         Assert.Equal(minifiedHtml, expectedResult);
@@ -106,12 +106,12 @@ public class MinificationTests
     public void SixtyFiveKCharacters_WithoutArgs_ShouldMakeNoChange()
     {
         // A fix for a Github issue - https://github.com/deanhume/html-minifier/issues/14
-        List<string> args = new List<string> { "pathToFiles" };
+        List<string> args = ["pathToFiles"];
 
         string expectedResult = DataHelpers.SixtyFiveThousandCharactersNoBreakResult;
 
         // Act
-        string minifiedHtml = StreamReaderExtension.MinifyHtmlCode(DataHelpers.SixtyFiveThousandCharacters, new Features(args.ToArray()));
+        string minifiedHtml = StreamReaderExtension.MinifyHtmlCode(DataHelpers.SixtyFiveThousandCharacters, new Features([.. args]));
 
         // Assert
         Assert.Equal(minifiedHtml, expectedResult);
@@ -176,10 +176,10 @@ public class MinificationTests
         string expectedResult = DataHelpers.GithubIssue23Result;
 
         // test IgnoreHtmlComments
-        List<string> args = new List<string> { "ignorehtmlcomments" };
+        List<string> args = ["ignorehtmlcomments"];
 
         // Act
-        string minifiedHtml = StreamReaderExtension.MinifyHtmlCode(DataHelpers.GithubIssue23, new Features(args.ToArray()));
+        string minifiedHtml = StreamReaderExtension.MinifyHtmlCode(DataHelpers.GithubIssue23, new Features([.. args]));
 
         // Assert
         Assert.Equal(minifiedHtml, expectedResult);

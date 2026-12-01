@@ -9,13 +9,12 @@ namespace HtmlMinifier;
 /// codepage (e.g. Windows-1251) would otherwise be decoded/written as UTF-8 and
 /// corrupted.
 /// </summary>
-public static class EncodingHelper
+public static partial class EncodingHelper
 {
     // Matches a charset declaration in an HTML5 <meta charset="..."> tag or a
     // legacy <meta http-equiv="Content-Type" content="text/html; charset=..."> tag.
-    private static readonly Regex CharsetRegex = new Regex(
-        "charset\\s*=\\s*[\"']?\\s*([a-zA-Z0-9_\\-]+)",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    [GeneratedRegex("charset\\s*=\\s*[\"']?\\s*([a-zA-Z0-9_\\-]+)", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-US")]
+    private static partial Regex CharsetRegex { get; }
 
     /// <summary>
     /// Detects the encoding of a file so it can be preserved when the file is

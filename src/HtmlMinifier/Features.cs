@@ -29,7 +29,7 @@ public class Features
         if (args != null && args.Length > 1)
         {
             // Try and parse the value sent through
-            int.TryParse(args[1], out maxLength);
+            _ = int.TryParse(args[1], out maxLength);
         }
 
         MaxLength = maxLength;

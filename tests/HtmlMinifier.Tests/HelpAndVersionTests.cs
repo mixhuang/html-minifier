@@ -20,8 +20,8 @@ public class HelpAndVersionTests
         string usageText = ConsoleReporter.GetUsageText();
 
         // Assert
-        Assert.True(usageText.Contains("Please provide folder path or file(s) to process"));
-        Assert.True(usageText.Contains("--help"));
+        Assert.Contains("Please provide folder path or file(s) to process", usageText);
+        Assert.Contains("--help", usageText);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public class HelpAndVersionTests
         string helpText = ConsoleReporter.GetHelpText();
 
         // Assert
-        Assert.True(helpText.Contains("HTML Minifier"));
+        Assert.Contains("HTML Minifier", helpText);
         Assert.True(helpText.Contains("v1.9.3") || helpText.Contains("v"));
     }
 
@@ -53,8 +53,8 @@ public class HelpAndVersionTests
         string helpText = ConsoleReporter.GetHelpText();
 
         // Assert
-        Assert.True(helpText.Contains("USAGE:"));
-        Assert.True(helpText.Contains("HtmlMinifier.exe <path> [options]"));
+        Assert.Contains("USAGE:", helpText);
+        Assert.Contains("HtmlMinifier.exe <path> [options]", helpText);
     }
 
     [Fact]
@@ -64,9 +64,9 @@ public class HelpAndVersionTests
         string helpText = ConsoleReporter.GetHelpText();
 
         // Assert
-        Assert.True(helpText.Contains("ARGUMENTS:"));
-        Assert.True(helpText.Contains("<path>"));
-        Assert.True(helpText.Contains("File or folder path to process"));
+        Assert.Contains("ARGUMENTS:", helpText);
+        Assert.Contains("<path>", helpText);
+        Assert.Contains("File or folder path to process", helpText);
     }
 
     [Fact]
@@ -76,12 +76,12 @@ public class HelpAndVersionTests
         string helpText = ConsoleReporter.GetHelpText();
 
         // Assert
-        Assert.True(helpText.Contains("OPTIONS:"));
-        Assert.True(helpText.Contains("ignorehtmlcomments"));
-        Assert.True(helpText.Contains("ignorejscomments"));
-        Assert.True(helpText.Contains("ignoreknockoutcomments"));
-        Assert.True(helpText.Contains("--help"));
-        Assert.True(helpText.Contains("--version"));
+        Assert.Contains("OPTIONS:", helpText);
+        Assert.Contains("ignorehtmlcomments", helpText);
+        Assert.Contains("ignorejscomments", helpText);
+        Assert.Contains("ignoreknockoutcomments", helpText);
+        Assert.Contains("--help", helpText);
+        Assert.Contains("--version", helpText);
     }
 
     [Fact]
@@ -91,8 +91,8 @@ public class HelpAndVersionTests
         string helpText = ConsoleReporter.GetHelpText();
 
         // Assert
-        Assert.True(helpText.Contains("EXAMPLES:"));
-        Assert.True(helpText.Contains("HtmlMinifier.exe"));
+        Assert.Contains("EXAMPLES:", helpText);
+        Assert.Contains("HtmlMinifier.exe", helpText);
     }
 
     [Fact]
@@ -102,10 +102,10 @@ public class HelpAndVersionTests
         string helpText = ConsoleReporter.GetHelpText();
 
         // Assert
-        Assert.True(helpText.Contains("SUPPORTED FILE TYPES:"));
-        Assert.True(helpText.Contains(".html"));
-        Assert.True(helpText.Contains(".cshtml"));
-        Assert.True(helpText.Contains(".aspx"));
+        Assert.Contains("SUPPORTED FILE TYPES:", helpText);
+        Assert.Contains(".html", helpText);
+        Assert.Contains(".cshtml", helpText);
+        Assert.Contains(".aspx", helpText);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class HelpAndVersionTests
         string helpText = ConsoleReporter.GetHelpText();
 
         // Assert
-        Assert.True(helpText.Contains("github.com/deanhume/html-minifier"));
+        Assert.Contains("github.com/deanhume/html-minifier", helpText);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public class HelpAndVersionTests
         // Assert
         Assert.True(versionText.Contains("HTML") || versionText.Contains("Minifier"));
         // Should contain version in format "v" followed by numbers
-        Assert.True(System.Text.RegularExpressions.Regex.IsMatch(versionText, @"v\d+\.\d+\.\d+"));
+        Assert.Matches(@"v\d+\.\d+\.\d+", versionText);
     }
 
     [Fact]
@@ -148,8 +148,8 @@ public class HelpAndVersionTests
         string versionText = ConsoleReporter.GetVersionText();
 
         // Assert
-        Assert.True(versionText.Contains("Copyright"));
-        Assert.True(versionText.Contains("Dean Hume"));
+        Assert.Contains("Copyright", versionText);
+        Assert.Contains("Dean Hume", versionText);
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public class HelpAndVersionTests
         string versionText = ConsoleReporter.GetVersionText();
 
         // Assert
-        Assert.True(versionText.Contains("License: MIT"));
+        Assert.Contains("License: MIT", versionText);
     }
 
     [Fact]

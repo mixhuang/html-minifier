@@ -5,7 +5,7 @@ namespace HtmlMinifier.Tests;
 
 public class PerformanceBenchmarkTests
 {
-    readonly Features noFeatures = new Features(new List<string>().ToArray());
+    readonly Features noFeatures = new([]);
     private const int PERFORMANCE_THRESHOLD_MS = 2000; // 1 second threshold for most tests
 
     [Fact]
@@ -13,7 +13,7 @@ public class PerformanceBenchmarkTests
     {
         // Arrange
         string html = "<html><head><title>Test</title></head><body><div>Content</div></body></html>";
-        Stopwatch sw = new Stopwatch();
+        Stopwatch sw = new();
 
         // Act
         sw.Start();
@@ -41,7 +41,7 @@ public class PerformanceBenchmarkTests
         
         sb.Append("</body></html>");
         string html = sb.ToString();
-        Stopwatch sw = new Stopwatch();
+        Stopwatch sw = new();
 
         // Act
         sw.Start();
@@ -52,7 +52,7 @@ public class PerformanceBenchmarkTests
         Assert.True(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS * 2, 
             $"Document with many comments took {sw.ElapsedMilliseconds}ms (expected < {PERFORMANCE_THRESHOLD_MS * 2}ms)");
         Assert.True(result.Length > 0);
-        Assert.False(result.Contains("<!-- Comment"));
+        Assert.DoesNotContain("<!-- Comment", result);
         Console.WriteLine($"Document with many comments: {sw.ElapsedMilliseconds}ms - Original: {html.Length} bytes, Minified: {result.Length} bytes");
     }
 
@@ -60,7 +60,7 @@ public class PerformanceBenchmarkTests
     public void Performance_DocumentWithManyScripts_ShouldComplete()
     {
         // Arrange
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new();
         sb.Append("<!DOCTYPE html><html><body>");
         
         for (int i = 0; i < 100; i++)
@@ -71,7 +71,7 @@ public class PerformanceBenchmarkTests
         
         sb.Append("</body></html>");
         string html = sb.ToString();
-        Stopwatch sw = new Stopwatch();
+        Stopwatch sw = new();
 
         // Act
         sw.Start();
@@ -89,7 +89,7 @@ public class PerformanceBenchmarkTests
     public void Performance_DocumentWithDeepNesting_ShouldComplete()
     {
         // Arrange
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new();
         int depth = 100;
         
         for (int i = 0; i < depth; i++)
@@ -105,7 +105,7 @@ public class PerformanceBenchmarkTests
         }
         
         string html = sb.ToString();
-        Stopwatch sw = new Stopwatch();
+        Stopwatch sw = new();
 
         // Act
         sw.Start();
@@ -123,14 +123,14 @@ public class PerformanceBenchmarkTests
     public void Performance_MultipleRuns_ShouldBeConsistent()
     {
         // Arrange
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new();
         for (int i = 0; i < 500; i++)
         {
             sb.Append($"<div class=\"item\">{i}</div>");
         }
         string html = sb.ToString();
         
-        List<long> times = new List<long>();
+        List<long> times = [];
 
         // Act - Run 10 times
         for (int run = 0; run < 10; run++)
@@ -156,7 +156,7 @@ public class PerformanceBenchmarkTests
         Console.WriteLine($"Multiple runs statistics:");
         Console.WriteLine($"  Average: {averageTime:F2}ms");
         Console.WriteLine($"  Min: {times[0]}ms");
-        Console.WriteLine($"  Max: {times[times.Count - 1]}ms");
+        Console.WriteLine($"  Max: {times[^1]}ms");
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public class PerformanceBenchmarkTests
     public void Performance_CompressionRatio_DocumentWithWhitespace()
     {
         // Arrange
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new();
         for (int i = 0; i < 100; i++)
         {
             sb.Append($"    <div class=\"item\">    \n");
@@ -218,14 +218,14 @@ public class PerformanceBenchmarkTests
     public void Performance_RazorSyntax_ShouldComplete()
     {
         // Arrange
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new();
         sb.Append("@model List<Item>\n");
         for (int i = 0; i < 100; i++)
         {
             sb.Append($"<div>@Html.DisplayFor(m => m[{i}].Name)</div>\n");
         }
         string html = sb.ToString();
-        Stopwatch sw = new Stopwatch();
+        Stopwatch sw = new();
 
         // Act
         sw.Start();
@@ -235,7 +235,7 @@ public class PerformanceBenchmarkTests
         // Assert
         Assert.True(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS, 
             $"Razor syntax document took {sw.ElapsedMilliseconds}ms (expected < {PERFORMANCE_THRESHOLD_MS}ms)");
-        Assert.True(result.Contains("@model"));
+        Assert.Contains("@model", result);
         Console.WriteLine($"Razor syntax document: {sw.ElapsedMilliseconds}ms");
     }
 }

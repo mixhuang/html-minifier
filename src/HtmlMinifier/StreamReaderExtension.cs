@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace HtmlMinifier;
 
-public static class StreamReaderExtension
+public static partial class StreamReaderExtension
 {
     /// <summary>
     /// Minify the HTML code
@@ -13,15 +13,9 @@ public static class StreamReaderExtension
     /// <returns>The minified HTML code.</returns>
     public static string MinifyHtmlCode(this StreamReader reader, Features features)
     {
-        if (reader == null)
-        {
-            throw new ArgumentNullException(nameof(reader));
-        }
+        ArgumentNullException.ThrowIfNull(reader);
 
-        if (features == null)
-        {
-            throw new ArgumentNullException(nameof(features));
-        }
+        ArgumentNullException.ThrowIfNull(features);
 
         try
         {
@@ -50,10 +44,7 @@ public static class StreamReaderExtension
             return htmlCode;
         }
 
-        if (features == null)
-        {
-            throw new ArgumentNullException(nameof(features));
-        }
+        ArgumentNullException.ThrowIfNull(features);
 
         try
         {
@@ -95,10 +86,12 @@ public static class StreamReaderExtension
     public static string ReArrangeDeclarations(string fileContents)
     {
         // A list of all the declarations
-        Dictionary<string, bool> declarations = new Dictionary<string, bool>();
-        declarations.Add("@model ", true);
-        declarations.Add("@using ", false);
-        declarations.Add("@inherits ", false);
+        Dictionary<string, bool> declarations = new()
+        {
+            { "@model ", true },
+            { "@using ", false },
+            { "@inherits ", false }
+        };
 
         // Loop through the declarations
         foreach (var declaration in declarations)
@@ -146,8 +139,8 @@ public static class StreamReaderExtension
                 string substring = fileContents.Substring(declarationPosition, position);
 
                 // Check if it contains a whitespace at the end
-                if (!substring.EndsWith(", ") && (substring.EndsWith(" ")
-                    || substring.EndsWith(">") && fileContents.Substring(declarationPosition + position - 1, 2) != ">>"))
+                if (!substring.EndsWith(", ") && (substring.EndsWith(' ')
+                    || substring.EndsWith('>') && fileContents.Substring(declarationPosition + position - 1, 2) != ">>"))
                 {
                     if (bringToTop)
                     {
@@ -187,10 +180,7 @@ public static class StreamReaderExtension
             return htmlContents;
         }
 
-        if (features == null)
-        {
-            throw new ArgumentNullException(nameof(features));
-        }
+        ArgumentNullException.ThrowIfNull(features);
 
         try
         {
@@ -202,7 +192,7 @@ public static class StreamReaderExtension
 
             // Extract <pre>, <textarea> and <code> contents to protect their whitespace
             var preTagContents = new List<string>();
-            htmlContents = Regex.Replace(htmlContents, @"<(?:pre|textarea|code)[^>]*>[\s\S]*?<\/(?:pre|textarea|code)>", match =>
+            htmlContents = PreTextAreaCodeRegex.Replace(htmlContents, match =>
             {
                 preTagContents.Add(match.Value);
                 return $"{{{{PRE_TAG_CONTENT_{preTagContents.Count - 1}}}}}";
@@ -212,42 +202,37 @@ public static class StreamReaderExtension
             htmlContents = htmlContents.Replace("/*", "{{{SLASH_STAR}}}");
 
             // Minify the string
-            htmlContents = Regex.Replace(htmlContents, @"/\*([^*]|[\r\n]|(\*+([^*/]|[\r\n])))*\*+/", "");
+            htmlContents = CommentRegex.Replace(htmlContents, "");
 
             // ReplaceTextLine
             htmlContents = ReplaceTextLine(htmlContents);
 
             // Replace line comments
-            htmlContents = Regex.Replace(htmlContents, @"/// (.*?)\r?\n", "", RegexOptions.Singleline);
+            htmlContents = TripleCommentRegex.Replace(htmlContents, "");
 
             // Replace line comments
-            htmlContents = Regex.Replace(htmlContents, @"(?<![/\\])// (.*?)\r?\n", "", RegexOptions.Singleline);
+            htmlContents = LineCommentRegex.Replace(htmlContents, "");
 
             // Replace spaces between quotes
-            htmlContents = Regex.Replace(htmlContents, @"\s+", " ");
+            htmlContents = SpaceBetweenQuotesRegex.Replace(htmlContents, " ");
 
             // Replace line breaks
-            htmlContents = Regex.Replace(htmlContents, @"\s*\n\s*", "\n");
+            htmlContents = LineBreakRegex.Replace(htmlContents, "\n");
 
             // Preserve a single significant space between two adjacent inline elements
             // (e.g. two links). This whitespace is visible and must survive the bracket
             // rule below, which otherwise strips all whitespace between tags.
             // See https://github.com/deanhume/html-minifier/issues/59
-            const string inlineTags = "a|abbr|acronym|b|bdi|bdo|big|button|cite|code|data|dfn|em|font|i|kbd|label|mark|q|rp|rt|ruby|s|samp|small|span|strike|strong|sub|sup|time|tt|u|var|wbr";
-            htmlContents = Regex.Replace(
-                htmlContents,
-                @"(</(?:" + inlineTags + @")>)\s+(?=<(?:" + inlineTags + @")[\s/>])",
-                "$1{{{INLINE_SPACE}}}",
-                RegexOptions.IgnoreCase);
+            htmlContents = InlineTagsRegex.Replace(htmlContents, "$1{{{INLINE_SPACE}}}");
 
             // Replace spaces between brackets
-            htmlContents = Regex.Replace(htmlContents, @"\s*\>\s*\<\s*", "><");
+            htmlContents = SpaceBetweenBracketsRegex.Replace(htmlContents, "><");
 
             // Restore the significant inline whitespace protected above
             htmlContents = htmlContents.Replace("{{{INLINE_SPACE}}}", " ");
 
             // Normalize whitespace inside attribute values
-            htmlContents = Regex.Replace(htmlContents, @"=""([^"">]*)""", m =>
+            htmlContents = WhitespaceInsideAttributeValueRegex.Replace(htmlContents, m =>
                 "=\"" + m.Groups[1].Value.Trim() + "\"");
 
             // Replace comments
@@ -255,16 +240,16 @@ public static class StreamReaderExtension
             {
                 if (features.IgnoreKnockoutComments)
                 {
-                    htmlContents = Regex.Replace(htmlContents, @"<!--(?!(\[|<!|>|\s*#include))(?!ko .*)(?!\/ko)(.*?)-->", "");
+                    htmlContents = KnockoutCommentValueRegex.Replace(htmlContents, "");
                 }
                 else
                 {
-                    htmlContents = Regex.Replace(htmlContents, @"<!--(?!(\[|<!|>|\s*#include))(.*?)-->", "");
+                    htmlContents = NormalCommentValueRegex.Replace(htmlContents, "");
                 }
             }
 
             // single-line doctype must be preserved
-            var firstEndBracketPosition = htmlContents.IndexOf(">", StringComparison.Ordinal);
+            var firstEndBracketPosition = htmlContents.IndexOf('>', StringComparison.Ordinal);
             if (firstEndBracketPosition >= 0)
             {
                 htmlContents = htmlContents.Remove(firstEndBracketPosition, 1);
@@ -305,7 +290,7 @@ public static class StreamReaderExtension
     {
         var sb = new StringBuilder();
         htmlContents = htmlContents.Replace("\r\n", "\n");
-        foreach (var line in Regex.Split(htmlContents, "\n"))
+        foreach (var line in RawLineBreakRegex.Split(htmlContents))
         {
             if (line.Contains("@:"))
                 sb.AppendLine(line.Replace("@:", "<text>") + "</text>");
@@ -330,14 +315,14 @@ public static class StreamReaderExtension
         try
         {
             // Remove JavaScript comments
-            Regex extractScripts = new Regex(@"<script[^>]*>[\s\S]*?</script>");
+            Regex extractScripts = JavaScriptRegex;
 
             // Loop through the script blocks
             foreach (Match match in extractScripts.Matches(javaScriptComments))
             {
                 var scriptBlock = match.Value;
 
-                javaScriptComments = javaScriptComments.Replace(scriptBlock, Regex.Replace(scriptBlock, @"[^:|""|'\\]//(.*?)\r?\n", ""));
+                javaScriptComments = javaScriptComments.Replace(scriptBlock, JavaScriptCommentRegex.Replace(scriptBlock, ""));
 
             }
 
@@ -371,10 +356,52 @@ public static class StreamReaderExtension
             while (htmlLength > currentMaxLength)
             {
                 position = htmlContents.LastIndexOf("><", currentMaxLength);
-                htmlContents = htmlContents.Substring(0, position + 1) + "\n" + htmlContents.Substring(position + 1);
+                htmlContents = string.Concat(htmlContents.AsSpan(0, position + 1), "\n", htmlContents.AsSpan(position + 1));
                 currentMaxLength += features.MaxLength;
             }
         }
         return htmlContents;
     }
+
+    [GeneratedRegex(@"<(?:pre|textarea|code)[^>]*>[\s\S]*?<\/(?:pre|textarea|code)>")]
+    private static partial Regex PreTextAreaCodeRegex { get; }
+
+    [GeneratedRegex(@"/\*([^*]|[\r\n]|(\*+([^*/]|[\r\n])))*\*+/")]
+    private static partial Regex CommentRegex { get; }
+
+    [GeneratedRegex(@"/// (.*?)\r?\n", RegexOptions.Singleline)]
+    private static partial Regex TripleCommentRegex { get; }
+
+    [GeneratedRegex(@"(?<![/\\])// (.*?)\r?\n", RegexOptions.Singleline)]
+    private static partial Regex LineCommentRegex { get; }
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex SpaceBetweenQuotesRegex { get; }
+
+    [GeneratedRegex(@"\s*\n\s*")]
+    private static partial Regex LineBreakRegex { get; }
+
+    [GeneratedRegex(@"(</(?:a|abbr|acronym|b|bdi|bdo|big|button|cite|code|data|dfn|em|font|i|kbd|label|mark|q|rp|rt|ruby|s|samp|small|span|strike|strong|sub|sup|time|tt|u|var|wbr)>)\s+(?=<(?:a|abbr|acronym|b|bdi|bdo|big|button|cite|code|data|dfn|em|font|i|kbd|label|mark|q|rp|rt|ruby|s|samp|small|span|strike|strong|sub|sup|time|tt|u|var|wbr)[\s/>])", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex InlineTagsRegex { get; }
+
+    [GeneratedRegex(@"\s*\>\s*\<\s*")]
+    private static partial Regex SpaceBetweenBracketsRegex { get; }
+
+    [GeneratedRegex(@"=""([^"">]*)""")]
+    private static partial Regex WhitespaceInsideAttributeValueRegex { get; }
+
+    [GeneratedRegex(@"<!--(?!(\[|<!|>|\s*#include))(?!ko .*)(?!\/ko)(.*?)-->")]
+    private static partial Regex KnockoutCommentValueRegex { get; }
+
+    [GeneratedRegex(@"<!--(?!(\[|<!|>|\s*#include))(.*?)-->")]
+    private static partial Regex NormalCommentValueRegex { get; }
+
+    [GeneratedRegex("\n")]
+    private static partial Regex RawLineBreakRegex { get; }
+
+    [GeneratedRegex(@"<script[^>]*>[\s\S]*?</script>")]
+    private static partial Regex JavaScriptRegex { get; }
+
+    [GeneratedRegex(@"[^:|""|'\\]//(.*?)\r?\n")]
+    private static partial Regex JavaScriptCommentRegex { get; }
 }

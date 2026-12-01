@@ -6,13 +6,10 @@ public class ArgumentsTests
     public void FindValuesInArgs_WithIgnores_ShouldReturnCorrectly()
     {
         // Arrange
-        List<string> argsList = new List<string>();
-        argsList.Add("ignorehtmlcomments");
-        argsList.Add("ignorejscomments");
-        argsList.Add("ignoreknockoutcomments");
+        List<string> argsList = ["ignorehtmlcomments", "ignorejscomments", "ignoreknockoutcomments"];
 
         // Act
-        Features disabledFeatures = new Features(argsList.ToArray());
+        Features disabledFeatures = new([.. argsList]);
 
         // Assert
         Assert.True(disabledFeatures.IgnoreHtmlComments);
@@ -24,11 +21,10 @@ public class ArgumentsTests
     public void FindValuesInArgs_WithOneIgnore_ShouldReturnCorrectly()
     {
         // Arrange
-        List<string> argsList = new List<string>();
-        argsList.Add("ignorehtmlcomments");
+        List<string> argsList = ["ignorehtmlcomments"];
 
         // Act
-        Features disabledFeatures = new Features(argsList.ToArray());
+        Features disabledFeatures = new([.. argsList]);
 
         // Assert
         Assert.True(disabledFeatures.IgnoreHtmlComments);

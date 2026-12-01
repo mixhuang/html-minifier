@@ -4,7 +4,7 @@ namespace HtmlMinifier.Tests;
 
 public class EdgeCaseTests
 {
-    readonly Features noFeatures = new Features(new List<string>().ToArray());
+    readonly Features noFeatures = new([]);
 
     [Fact]
     public void MinifyHtml_WithEmptyString_ShouldReturnEmptyString()
@@ -94,10 +94,10 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("&nbsp;"));
-        Assert.True(result.Contains("&lt;"));
-        Assert.True(result.Contains("&gt;"));
-        Assert.True(result.Contains("&amp;"));
+        Assert.Contains("&nbsp;", result);
+        Assert.Contains("&lt;", result);
+        Assert.Contains("&gt;", result);
+        Assert.Contains("&amp;", result);
     }
 
     [Fact]
@@ -110,10 +110,10 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("测试"));
-        Assert.True(result.Contains("テスト"));
-        Assert.True(result.Contains("тест"));
-        Assert.True(result.Contains("🎉"));
+        Assert.Contains("测试", result);
+        Assert.Contains("テスト", result);
+        Assert.Contains("тест", result);
+        Assert.Contains("🎉", result);
     }
 
     [Fact]
@@ -139,9 +139,9 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("<br />"));
-        Assert.True(result.Contains("<img"));
-        Assert.True(result.Contains("<input"));
+        Assert.Contains("<br />", result);
+        Assert.Contains("<img", result);
+        Assert.Contains("<input", result);
     }
 
     [Fact]
@@ -154,8 +154,8 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("style="));
-        Assert.True(result.Contains("color: red"));
+        Assert.Contains("style=", result);
+        Assert.Contains("color: red", result);
     }
 
     [Fact]
@@ -168,9 +168,9 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("data-id=\"123\""));
-        Assert.True(result.Contains("data-name=\"test\""));
-        Assert.True(result.Contains("data-value=\"hello world\""));
+        Assert.Contains("data-id=\"123\"", result);
+        Assert.Contains("data-name=\"test\"", result);
+        Assert.Contains("data-value=\"hello world\"", result);
     }
 
     [Fact]
@@ -183,7 +183,7 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("Line 1\r\n  Line 2\r\n    Line 3"));
+        Assert.Contains("Line 1\r\n  Line 2\r\n    Line 3", result);
     }
 
     [Fact]
@@ -196,9 +196,9 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("First\r\n  Block"));
-        Assert.True(result.Contains("Second\r\n  Block"));
-        Assert.True(result.Contains("Middle"));
+        Assert.Contains("First\r\n  Block", result);
+        Assert.Contains("Second\r\n  Block", result);
+        Assert.Contains("Middle", result);
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("javascript:void(0)"));
+        Assert.Contains("javascript:void(0)", result);
     }
 
     [Fact]
@@ -224,7 +224,7 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("//cdn.example.com/script.js"));
+        Assert.Contains("//cdn.example.com/script.js", result);
     }
 
     [Fact]
@@ -237,7 +237,7 @@ public class EdgeCaseTests
         string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
         // Assert
-        Assert.True(result.Contains("<!--[if IE]>"));
+        Assert.Contains("<!--[if IE]>", result);
     }
 
     [Fact]

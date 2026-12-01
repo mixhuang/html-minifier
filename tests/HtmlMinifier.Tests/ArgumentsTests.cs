@@ -1,12 +1,8 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Collections.Generic;
-
 namespace HtmlMinifier.Tests
 {
-    [TestClass]
     public class ArgumentsTests
     {
-        [TestMethod]
+        [Fact]
         public void FindValuesInArgs_WithIgnores_ShouldReturnCorrectly()
         {
             // Arrange
@@ -19,12 +15,12 @@ namespace HtmlMinifier.Tests
             Features disabledFeatures = new Features(argsList.ToArray());
 
             // Assert
-            Assert.IsTrue(disabledFeatures.IgnoreHtmlComments);
-            Assert.IsTrue(disabledFeatures.IgnoreJsComments);
-            Assert.IsTrue(disabledFeatures.IgnoreKnockoutComments);
+            Assert.True(disabledFeatures.IgnoreHtmlComments);
+            Assert.True(disabledFeatures.IgnoreJsComments);
+            Assert.True(disabledFeatures.IgnoreKnockoutComments);
         }
 
-        [TestMethod]
+        [Fact]
         public void FindValuesInArgs_WithOneIgnore_ShouldReturnCorrectly()
         {
             // Arrange
@@ -35,9 +31,9 @@ namespace HtmlMinifier.Tests
             Features disabledFeatures = new Features(argsList.ToArray());
 
             // Assert
-            Assert.IsTrue(disabledFeatures.IgnoreHtmlComments);
-            Assert.IsFalse(disabledFeatures.IgnoreJsComments);
-            Assert.IsFalse(disabledFeatures.IgnoreKnockoutComments);
+            Assert.True(disabledFeatures.IgnoreHtmlComments);
+            Assert.False(disabledFeatures.IgnoreJsComments);
+            Assert.False(disabledFeatures.IgnoreKnockoutComments);
         }
     }
 }

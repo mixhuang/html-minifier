@@ -307,7 +307,8 @@ namespace HtmlMinifier
         private static string ReplaceTextLine(string htmlContents)
         {
             var sb = new StringBuilder();
-            foreach (var line in Regex.Split(htmlContents, "\r\n"))
+            htmlContents = htmlContents.Replace("\r\n", "\n");
+            foreach (var line in Regex.Split(htmlContents, "\n"))
             {
                 if (line.Contains("@:"))
                     sb.AppendLine(line.Replace("@:", "<text>") + "</text>");
@@ -373,7 +374,7 @@ namespace HtmlMinifier
                 while (htmlLength > currentMaxLength)
                 {
                     position = htmlContents.LastIndexOf("><", currentMaxLength);
-                    htmlContents = htmlContents.Substring(0, position + 1) + "\r\n" + htmlContents.Substring(position + 1);
+                    htmlContents = htmlContents.Substring(0, position + 1) + "\n" + htmlContents.Substring(position + 1);
                     currentMaxLength += features.MaxLength;
                 }
             }

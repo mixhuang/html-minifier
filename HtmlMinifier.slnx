@@ -1,4 +1,4 @@
 <Solution>
 	<Project Path="src/HtmlMinifier/HtmlMinifier.csproj" />
-	<Project Path="src/HtmlMinifier.Tests/HtmlMinifier.Tests.csproj" />
+	<Project Path="tests/HtmlMinifier.Tests/HtmlMinifier.Tests.csproj" />
 </Solution>

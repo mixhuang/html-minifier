@@ -1,18 +1,14 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 
 namespace HtmlMinifier.Tests
 {
-    [TestClass]
     public class PerformanceBenchmarkTests
     {
         readonly Features noFeatures = new Features(new List<string>().ToArray());
         private const int PERFORMANCE_THRESHOLD_MS = 2000; // 1 second threshold for most tests
 
-        [TestMethod]
+        [Fact]
         public void Performance_SmallDocument_ShouldCompleteQuickly()
         {
             // Arrange
@@ -25,12 +21,12 @@ namespace HtmlMinifier.Tests
             sw.Stop();
 
             // Assert
-            Assert.IsTrue(sw.ElapsedMilliseconds < 100, $"Small document took {sw.ElapsedMilliseconds}ms (expected < 100ms)");
-            Assert.IsTrue(result.Length > 0);
+            Assert.True(sw.ElapsedMilliseconds < 100, $"Small document took {sw.ElapsedMilliseconds}ms (expected < 100ms)");
+            Assert.True(result.Length > 0);
             Console.WriteLine($"Small document minification: {sw.ElapsedMilliseconds}ms");
         }
 
-        [TestMethod]
+        [Fact]
         public void Performance_DocumentWithManyComments_ShouldComplete()
         {
             // Arrange
@@ -53,14 +49,14 @@ namespace HtmlMinifier.Tests
             sw.Stop();
 
             // Assert
-            Assert.IsTrue(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS * 2, 
+            Assert.True(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS * 2, 
                 $"Document with many comments took {sw.ElapsedMilliseconds}ms (expected < {PERFORMANCE_THRESHOLD_MS * 2}ms)");
-            Assert.IsTrue(result.Length > 0);
-            Assert.IsFalse(result.Contains("<!-- Comment"));
+            Assert.True(result.Length > 0);
+            Assert.False(result.Contains("<!-- Comment"));
             Console.WriteLine($"Document with many comments: {sw.ElapsedMilliseconds}ms - Original: {html.Length} bytes, Minified: {result.Length} bytes");
         }
 
-        [TestMethod]
+        [Fact]
         public void Performance_DocumentWithManyScripts_ShouldComplete()
         {
             // Arrange
@@ -83,13 +79,13 @@ namespace HtmlMinifier.Tests
             sw.Stop();
 
             // Assert
-            Assert.IsTrue(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS * 2, 
+            Assert.True(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS * 2, 
                 $"Document with many scripts took {sw.ElapsedMilliseconds}ms (expected < {PERFORMANCE_THRESHOLD_MS * 2}ms)");
-            Assert.IsTrue(result.Length > 0);
+            Assert.True(result.Length > 0);
             Console.WriteLine($"Document with many scripts: {sw.ElapsedMilliseconds}ms - Original: {html.Length} bytes, Minified: {result.Length} bytes");
         }
 
-        [TestMethod]
+        [Fact]
         public void Performance_DocumentWithDeepNesting_ShouldComplete()
         {
             // Arrange
@@ -117,13 +113,13 @@ namespace HtmlMinifier.Tests
             sw.Stop();
 
             // Assert
-            Assert.IsTrue(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS, 
+            Assert.True(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS, 
                 $"Deeply nested document took {sw.ElapsedMilliseconds}ms (expected < {PERFORMANCE_THRESHOLD_MS}ms)");
-            Assert.IsTrue(result.Length > 0);
+            Assert.True(result.Length > 0);
             Console.WriteLine($"Deeply nested document: {sw.ElapsedMilliseconds}ms - Original: {html.Length} bytes, Minified: {result.Length} bytes");
         }
 
-        [TestMethod]
+        [Fact]
         public void Performance_MultipleRuns_ShouldBeConsistent()
         {
             // Arrange
@@ -154,7 +150,7 @@ namespace HtmlMinifier.Tests
             }
             averageTime /= times.Count;
 
-            Assert.IsTrue(averageTime < PERFORMANCE_THRESHOLD_MS, 
+            Assert.True(averageTime < PERFORMANCE_THRESHOLD_MS, 
                 $"Average time {averageTime}ms exceeded threshold {PERFORMANCE_THRESHOLD_MS}ms");
             
             Console.WriteLine($"Multiple runs statistics:");
@@ -163,7 +159,7 @@ namespace HtmlMinifier.Tests
             Console.WriteLine($"  Max: {times[times.Count - 1]}ms");
         }
 
-        [TestMethod]
+        [Fact]
         public void Performance_CompressionRatio_SmallDocument()
         {
             // Arrange
@@ -188,11 +184,11 @@ namespace HtmlMinifier.Tests
             int minifiedSize = result.Length;
             double compressionRatio = (originalSize - minifiedSize) * 100.0 / originalSize;
             
-            Assert.IsTrue(compressionRatio > 10, "Compression ratio should be at least 10%");
+            Assert.True(compressionRatio > 10, "Compression ratio should be at least 10%");
             Console.WriteLine($"Small document compression: {compressionRatio:F2}% (Original: {originalSize} bytes, Minified: {minifiedSize} bytes)");
         }
 
-        [TestMethod]
+        [Fact]
         public void Performance_CompressionRatio_DocumentWithWhitespace()
         {
             // Arrange
@@ -214,11 +210,11 @@ namespace HtmlMinifier.Tests
             int minifiedSize = result.Length;
             double compressionRatio = (originalSize - minifiedSize) * 100.0 / originalSize;
             
-            Assert.IsTrue(compressionRatio > 20, "Compression ratio should be at least 20% for whitespace-heavy documents");
+            Assert.True(compressionRatio > 20, "Compression ratio should be at least 20% for whitespace-heavy documents");
             Console.WriteLine($"Whitespace-heavy document compression: {compressionRatio:F2}% (Original: {originalSize} bytes, Minified: {minifiedSize} bytes)");
         }
 
-        [TestMethod]
+        [Fact]
         public void Performance_RazorSyntax_ShouldComplete()
         {
             // Arrange
@@ -237,9 +233,9 @@ namespace HtmlMinifier.Tests
             sw.Stop();
 
             // Assert
-            Assert.IsTrue(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS, 
+            Assert.True(sw.ElapsedMilliseconds < PERFORMANCE_THRESHOLD_MS, 
                 $"Razor syntax document took {sw.ElapsedMilliseconds}ms (expected < {PERFORMANCE_THRESHOLD_MS}ms)");
-            Assert.IsTrue(result.Contains("@model"));
+            Assert.True(result.Contains("@model"));
             Console.WriteLine($"Razor syntax document: {sw.ElapsedMilliseconds}ms");
         }
     }

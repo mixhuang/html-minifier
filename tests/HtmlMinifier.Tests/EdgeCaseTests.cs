@@ -1,17 +1,12 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Text;
 
 namespace HtmlMinifier.Tests
 {
-    [TestClass]
     public class EdgeCaseTests
     {
         readonly Features noFeatures = new Features(new List<string>().ToArray());
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithEmptyString_ShouldReturnEmptyString()
         {
             // Arrange
@@ -21,10 +16,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(emptyHtml, noFeatures);
 
             // Assert
-            Assert.AreEqual(string.Empty, result);
+            Assert.Equal(string.Empty, result);
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithNullString_ShouldReturnNull()
         {
             // Arrange
@@ -34,10 +29,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(nullHtml, noFeatures);
 
             // Assert
-            Assert.IsNull(result);
+            Assert.Null(result);
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithWhitespaceOnly_ShouldReturnEmpty()
         {
             // Arrange
@@ -47,10 +42,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(whitespaceHtml, noFeatures);
 
             // Assert
-            Assert.AreEqual(string.Empty, result);
+            Assert.Equal(string.Empty, result);
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithSingleTag_ShouldMinifyCorrectly()
         {
             // Arrange
@@ -60,10 +55,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.AreEqual("<div>Test</div>", result);
+            Assert.Equal("<div>Test</div>", result);
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithNestedTags_ShouldMinifyCorrectly()
         {
             // Arrange
@@ -73,10 +68,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.AreEqual("<div><span><b>Test</b></span></div>", result);
+            Assert.Equal("<div><span><b>Test</b></span></div>", result);
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithMultipleSpaces_ShouldCollapseToSingle()
         {
             // Arrange
@@ -86,10 +81,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.AreEqual("<p>This has multiple spaces</p>", result);
+            Assert.Equal("<p>This has multiple spaces</p>", result);
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithSpecialCharacters_ShouldPreserve()
         {
             // Arrange
@@ -99,13 +94,13 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("&nbsp;"));
-            Assert.IsTrue(result.Contains("&lt;"));
-            Assert.IsTrue(result.Contains("&gt;"));
-            Assert.IsTrue(result.Contains("&amp;"));
+            Assert.True(result.Contains("&nbsp;"));
+            Assert.True(result.Contains("&lt;"));
+            Assert.True(result.Contains("&gt;"));
+            Assert.True(result.Contains("&amp;"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithUnicodeCharacters_ShouldPreserve()
         {
             // Arrange
@@ -115,13 +110,13 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("测试"));
-            Assert.IsTrue(result.Contains("テスト"));
-            Assert.IsTrue(result.Contains("тест"));
-            Assert.IsTrue(result.Contains("🎉"));
+            Assert.True(result.Contains("测试"));
+            Assert.True(result.Contains("テスト"));
+            Assert.True(result.Contains("тест"));
+            Assert.True(result.Contains("🎉"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithEmptyTags_ShouldPreserve()
         {
             // Arrange
@@ -131,10 +126,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.AreEqual("<div></div><span></span><p></p>", result);
+            Assert.Equal("<div></div><span></span><p></p>", result);
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithSelfClosingTags_ShouldPreserve()
         {
             // Arrange
@@ -144,12 +139,12 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("<br />"));
-            Assert.IsTrue(result.Contains("<img"));
-            Assert.IsTrue(result.Contains("<input"));
+            Assert.True(result.Contains("<br />"));
+            Assert.True(result.Contains("<img"));
+            Assert.True(result.Contains("<input"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithInlineStyles_ShouldPreserve()
         {
             // Arrange
@@ -159,11 +154,11 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("style="));
-            Assert.IsTrue(result.Contains("color: red"));
+            Assert.True(result.Contains("style="));
+            Assert.True(result.Contains("color: red"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithDataAttributes_ShouldPreserve()
         {
             // Arrange
@@ -173,12 +168,12 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("data-id=\"123\""));
-            Assert.IsTrue(result.Contains("data-name=\"test\""));
-            Assert.IsTrue(result.Contains("data-value=\"hello world\""));
+            Assert.True(result.Contains("data-id=\"123\""));
+            Assert.True(result.Contains("data-name=\"test\""));
+            Assert.True(result.Contains("data-value=\"hello world\""));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithPreTag_ShouldPreserveWhitespace()
         {
             // Arrange
@@ -188,10 +183,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("Line 1\r\n  Line 2\r\n    Line 3"));
+            Assert.True(result.Contains("Line 1\r\n  Line 2\r\n    Line 3"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithMultiplePreTags_ShouldPreserveAllWhitespace()
         {
             // Arrange
@@ -201,12 +196,12 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("First\r\n  Block"));
-            Assert.IsTrue(result.Contains("Second\r\n  Block"));
-            Assert.IsTrue(result.Contains("Middle"));
+            Assert.True(result.Contains("First\r\n  Block"));
+            Assert.True(result.Contains("Second\r\n  Block"));
+            Assert.True(result.Contains("Middle"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithJavaScriptUrls_ShouldNotBreak()
         {
             // Arrange
@@ -216,10 +211,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("javascript:void(0)"));
+            Assert.True(result.Contains("javascript:void(0)"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithProtocolRelativeUrls_ShouldPreserve()
         {
             // Arrange
@@ -229,10 +224,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("//cdn.example.com/script.js"));
+            Assert.True(result.Contains("//cdn.example.com/script.js"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithConditionalComments_ShouldPreserve()
         {
             // Arrange
@@ -242,10 +237,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("<!--[if IE]>"));
+            Assert.True(result.Contains("<!--[if IE]>"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithDoctypeDeclaration_ShouldPreserve()
         {
             // Arrange
@@ -255,10 +250,10 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.StartsWith("<!DOCTYPE html>"));
+            Assert.True(result.StartsWith("<!DOCTYPE html>"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithScriptTag_ShouldNotBreakJavaScript()
         {
             // Arrange
@@ -268,11 +263,11 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("var x = 1"));
-            Assert.IsTrue(result.Contains("console.log"));
+            Assert.True(result.Contains("var x = 1"));
+            Assert.True(result.Contains("console.log"));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithStyleTag_ShouldNotBreakCSS()
         {
             // Arrange
@@ -282,22 +277,21 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains(".class"));
-            Assert.IsTrue(result.Contains("color: red"));
+            Assert.True(result.Contains(".class"));
+            Assert.True(result.Contains("color: red"));
         }
 
-        [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
+        [Fact]
         public void MinifyHtml_WithNullFeatures_ShouldThrowException()
         {
             // Arrange
             string html = "<div>Test</div>";
 
             // Act
-            StreamReaderExtension.MinifyHtmlCode(html, null);
+            Assert.Throws<ArgumentNullException>(() => StreamReaderExtension.MinifyHtmlCode(html, null));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithDeeplyNestedStructure_ShouldHandleCorrectly()
         {
             // Arrange - Create deeply nested HTML
@@ -322,13 +316,13 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(deepHtml, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Length > 0, "Result should not be empty");
-            Assert.IsTrue(result.Contains("Deeply nested content"), "Should preserve content");
-            Assert.IsTrue(result.Contains("level-0") || result.Contains("<div"), "Should contain first level");
-            Assert.IsTrue(result.Contains("level-49") || result.Contains("</div>"), "Should contain last level");
+            Assert.True(result.Length > 0, "Result should not be empty");
+            Assert.True(result.Contains("Deeply nested content"), "Should preserve content");
+            Assert.True(result.Contains("level-0") || result.Contains("<div"), "Should contain first level");
+            Assert.True(result.Contains("level-49") || result.Contains("</div>"), "Should contain last level");
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithManyAttributes_ShouldPreserveAll()
         {
             // Arrange
@@ -340,13 +334,13 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("id=\"test\""));
-            Assert.IsTrue(result.Contains("class=\"class1 class2\""));
-            Assert.IsTrue(result.Contains("data-value=\"123\""));
-            Assert.IsTrue(result.Contains("aria-label=\"label\""));
+            Assert.True(result.Contains("id=\"test\""));
+            Assert.True(result.Contains("class=\"class1 class2\""));
+            Assert.True(result.Contains("data-value=\"123\""));
+            Assert.True(result.Contains("aria-label=\"label\""));
         }
 
-        [TestMethod]
+        [Fact]
         public void MinifyHtml_WithMixedQuotes_ShouldPreserve()
         {
             // Arrange
@@ -356,8 +350,8 @@ namespace HtmlMinifier.Tests
             string result = StreamReaderExtension.MinifyHtmlCode(html, noFeatures);
 
             // Assert
-            Assert.IsTrue(result.Contains("class='single'"));
-            Assert.IsTrue(result.Contains("data-value=\"double\""));
+            Assert.True(result.Contains("class='single'"));
+            Assert.True(result.Contains("data-value=\"double\""));
         }
     }
 }
